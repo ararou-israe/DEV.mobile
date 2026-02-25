@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Currency Converter</title>
+  <style>
+    body {
+      font-family: "Arial", sans-serif;
+      background: linear-gradient(to top, #d83c27d4, #6e92d0);
+      color: white;
+      height: 100vh;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .container {
+      background: rgba(237, 181, 37, 0.937);
+      padding: 20px;
+      margin-top: 60px;
+      border-radius: 25px;
+      display: inline-block;
+    }
+
+    h1 {
+      color: black;
+    }
+
+    label {
+      display: block;
+      font-size: 1.1em;
+      margin-top: 10px;
+    }
+
+    input,
+    select,
+    button {
+      width: 80%;
+      padding: 12px;
+      font-size: 1em;
+      border: none;
+      border-radius: 25px;
+      outline: none;
+      text-align: center;
+    }
+
+    input,
+    select {
+      background: rgba(255, 255, 255, 0.3);
+      color: black;
+    }
+
+    select {
+      cursor: pointer;
+    }
+
+    button {
+      background: #ff5e78;
+      color: white;
+      cursor: pointer;
+      margin-top: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    button:hover {
+      background: #ff3e5c;
+      transform: scale(1.05);
+    }
+
+    #result {
+      font-size: 1.3em;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>💱 Currency Converter</h1>
+    <form id="converter-form">
+      <label>Amount:</label>
+      <input type="number" id="amount" required min="0" placeholder="Enter amount" />
+
+      <label>From Currency:</label>
+      <select id="from-currency" required></select>
+
+      <label>To Currency:</label>
+      <select id="to-currency" required></select>
+
+      <button type="submit">Convert</button>
+    </form>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    let Currency = {};
+    fetch("https://api.exchangerate-api.com/v4/latest/USD")
+      .then(response => response.json())
+      .then(data => {
+        Liste();
+      })
+      .catch(error => {
+        alert("Error loading exchange rates: " + error.message);
+      });
+
+    function Liste() {
+      const FROMSelect = document.getElementById("from-currency");
+      const TOSelect = document.getElementById("to-currency");
+
+      Object.keys(Currency).forEach(currency => {
+        const option1 = new Option(currency, currency);
+        const option2 = new Option(currency, currency);
+        FROMSelect.add(option1);
+        TOSelect.add(option2);
+      });
+    }
+
+    // Event listener for form submission
+    document.getElementById("converter-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById("amount").value);
+      const FROM = document.getElementById("from-currency").value;
+      const TO = document.getElementById("to-currency").value;
+
+      const result = (amount / Currency[FROM]) * Currency[TO];
+      document.getElementById("result").textContent =
+        `${amount} ${FROM} = ${result.toFixed(2)} ${TO}`;
+    });
+  </script>
+</body>
+
+</html>
